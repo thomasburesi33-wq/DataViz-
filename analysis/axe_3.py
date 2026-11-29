@@ -111,6 +111,27 @@ def switch_compare(df: pd.DataFrame, top: int = 15) -> pd.DataFrame:
     """Raisons du changement d'outil IA, France face à l'Europe (table longue à deux zones)."""
     return _compare(df, switch_table, top)
 
+def mistral_par_pays(df: pd.DataFrame) -> pd.DataFrame:
+    """Part d'utilisateurs de Mistral AI parmi les répondants à la question sur les
+    fournisseurs de modèles, pays par pays (France et pays de comparaison).
+
+    Une ligne par pays : pays (nom français), part, n, base ; triée par part
+    décroissante. `df` vient de `filtrer_population`.
+    """
+    lignes = []
+    for pays, groupe in df.groupby("Country"):
+        table = llm_vendors_table(groupe)
+        row = table.loc[table["option"] == EUROPEAN_LLM]
+        lignes.append({
+            "pays": accueil.NOMS_FR.get(str(pays), str(pays)),
+            "part": None if row.empty else float(row["share"].iloc[0]),
+            "n": 0 if row.empty else int(row["n"].iloc[0]),
+            "base": int(groupe[QUESTION_LLMS].notna().sum()),
+        })
+    if not lignes:
+        return pd.DataFrame(columns=["pays", "part", "n", "base"])
+    return pd.DataFrame(lignes).sort_values("part", ascending=False, ignore_index=True)
+
 def kpis(df: pd.DataFrame) -> dict[str, object]:
     """Indicateurs d'une zone (France ou Europe), calculés sur la base de chaque question.
 

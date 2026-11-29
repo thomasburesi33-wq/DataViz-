@@ -91,3 +91,10 @@ def test_kpis_sur_selection_vide(df):
     k = axe_3.kpis(df.iloc[0:0])
     assert k["top_agent"] is None and k["mistral_llm"] is None
     assert k["share_switched"] is None and k["switch_base"] == 0
+
+def test_mistral_par_pays(sel):
+    table = axe_3.mistral_par_pays(sel)
+    assert set(table["pays"]) == {"France", "Allemagne", "Espagne"}
+    fr = table.set_index("pays").loc["France"]
+    assert fr["n"] == 2 and fr["base"] == 3
+    assert fr["part"] == pytest.approx(2 / 3)
