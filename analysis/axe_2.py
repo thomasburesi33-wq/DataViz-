@@ -8,13 +8,13 @@ from analysis import indicators
 QUESTION = "AIAvoid" 
 AXIS_FILTER = "Age"
 
-# Liste des 8 pays européens + la France (les noms doivent correspondre EXACTEMENT à ta colonne 'Country' dans le CSV)
+# Liste des 8 pays européens + la France
 PAYS_CIBLES = [
     "France", "Germany", "United Kingdom", "Netherlands", 
     "Spain", "Italy", "Poland", "Sweden", "Switzerland"
 ]
 
-# Dictionnaire de traduction des pays pour l'affichage
+# Traductions des pays
 TRADUCTION_PAYS = {
     "France": "France",
     "Germany": "Allemagne",
@@ -27,6 +27,7 @@ TRADUCTION_PAYS = {
     "Switzerland": "Suisse"
 }
 
+# Traductions des freins
 TRADUCTION_AIAVOID = {
     "I do not avoid using AI at work or school": "Je n'évite pas l'IA",
     "Issues with privacy or security": "Problèmes de confidentialité/sécurité",
@@ -37,17 +38,27 @@ TRADUCTION_AIAVOID = {
     "Other, please specify:": "Autre"
 }
 
+# Traductions des tranches d'âge (⚠️ à adapter si les libellés exacts dans votre CSV sont différents)
+TRADUCTION_AGE = {
+    "Under 18 years old": "Moins de 18 ans",
+    "18-24 years old": "18-24 ans",
+    "25-34 years old": "25-34 ans",
+    "35-44 years old": "35-44 ans",
+    "45-54 years old": "45-54 ans",
+    "55-64 years old": "55-64 ans",
+    "65 years or older": "65 ans ou plus",
+    "Prefer not to say": "Préfère ne pas répondre"
+}
+
 def filter_axis(df: pd.DataFrame, values: list[str]) -> pd.DataFrame:
     return df[df[AXIS_FILTER].isin(values)] if values else df
 
 def filter_countries(df: pd.DataFrame, values: list[str]) -> pd.DataFrame:
-    """Filtre le dataframe sur les pays sélectionnés."""
     if not values:
-        return pd.DataFrame() # Si aucune sélection, on renvoie un dataframe vide
+        return pd.DataFrame() 
     return df[df['Country'].isin(values)]
 
 def main_table(df: pd.DataFrame) -> pd.DataFrame:
-    """Renvoie la table traduite en français pour la figure principale."""
     df_table = indicators.share_multi(df, QUESTION)
     if 'option' in df_table.columns:
         df_table['option'] = df_table['option'].replace(TRADUCTION_AIAVOID)
