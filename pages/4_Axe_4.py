@@ -32,8 +32,10 @@ with st.sidebar:
         "Pays européens comparés à la France", accueil.EUROPE_DEFAUT,
         default=accueil.EUROPE_DEFAUT, format_func=lambda c: accueil.NOMS_FR.get(c, c),
         key="axe4_europe")
-    ages = st.multiselect("Tranches d'âge", sorted(survey["Age"].dropna().unique()),
-                          default=[], key="axe4_ages", help="Vide = tous les âges")
+    ages = st.multiselect("Tranches d'âge",
+                          [a for a in accueil.AGES_FR if a in set(survey["Age"].dropna())],
+                          default=[], format_func=lambda a: accueil.AGES_FR.get(a, a),
+                          key="axe4_ages", help="Vide = tous les âges")
     exclure_na = st.toggle(
         "Exclure « Non applicable » de la base", value=False, key="axe4_na",
         help="Par défaut, la base compte tous les répondants à la question "
@@ -50,7 +52,8 @@ vue_par_defaut = list(europe) == accueil.EUROPE_DEFAUT and not ages and not excl
 
 n_fr = int((selection["Zone"] == "France").sum())
 n_eu = int((selection["Zone"] == "Europe").sum())
-filtres_txt = "tous âges" if not ages else ", ".join(ages)
+filtres_txt = ("tous âges" if not ages
+               else ", ".join(accueil.AGES_FR.get(a, a) for a in ages))
 
 
 def legende(question: str, base_fr: int, base_eu: int | None = None) -> None:
@@ -75,9 +78,7 @@ if base_min < accueil.MIN_REPONDANTS:
 
 constat, explorer, donnees_tab = st.tabs(["Le constat", "Explorer", "Données"])
 
-# =====================================================================================
 # Onglet 1 · Le constat
-# =====================================================================================
 with constat:
     for col, k in zip(st.columns(4), axe_4.indicateurs(selection, exclure_na)):
         ecart = None if k["france"] is None or k["europe"] is None \
@@ -128,9 +129,7 @@ with constat:
     legende("Utilité de l'IA par tâche" + (" (hors « Non applicable »)" if exclure_na else ""),
             int(b["France"]), int(b["Europe"]))
 
-# =====================================================================================
 # Onglet 2 · Explorer : la nuance, le coût, l'organisation (graphiques natifs)
-# =====================================================================================
 with explorer:
     vue = st.radio(
         "Vue", ["Satisfaction par tâche", "Erreurs coûteuses", "Politique selon la taille"],
@@ -176,9 +175,8 @@ with explorer:
                 f"bases : {', '.join(f'{t} n = {n}' for t, n in petits.items())}",
                 int(petits.sum()))
 
-# =====================================================================================
+
 # Onglet 3 · Données : les tables derrière les figures
-# =====================================================================================
 with donnees_tab:
     pct = st.column_config.NumberColumn(format="percent")
     st.markdown("**Utilité par tâche** (table de la figure-clé)")

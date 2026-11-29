@@ -42,11 +42,9 @@ st.markdown(
 """
 )
 
-# =====================================================================================
 # Tableau de bord : la France face à ses voisins européens sur l'IA
 # Question : les répondants vivant en France se distinguent-ils de leurs voisins
 # européens dans leur rapport à l'IA, et sur quoi (usage, freins, confiance) ?
-# =====================================================================================
 import altair as alt  # noqa: E402  (fourni avec Streamlit, aucune dépendance à ajouter)
 
 from analysis import accueil  # noqa: E402
@@ -69,7 +67,9 @@ with st.sidebar:
         help="Choix limité aux 8 pays européens de comparaison",
     )
     ages = st.multiselect(
-        "Tranches d'âge", sorted(survey["Age"].dropna().unique()), default=[],
+        "Tranches d'âge",
+        [a for a in accueil.AGES_FR if a in set(survey["Age"].dropna())],
+        default=[], format_func=lambda a: accueil.AGES_FR.get(a, a),
         key="accueil_ages", help="Vide = tous les âges",
     )
 
@@ -86,7 +86,7 @@ vue_par_defaut = list(europe) == accueil.EUROPE_DEFAUT and not ages
 n_fr = int((selection["Zone"] == "France").sum())
 n_eu = int((selection["Zone"] == "Europe").sum())
 pays_txt = ", ".join(accueil.NOMS_FR.get(c, c) for c in europe)
-age_txt = "tous âges" if not ages else ", ".join(ages)
+age_txt = "tous âges" if not ages else ", ".join(accueil.AGES_FR.get(a, a) for a in ages)
 legende_source = (
     f"Source : enquête Stack Overflow 2026 · répondants volontaires vivant en France "
     f"(n = {common.fmt(n_fr, '{:,}')}) et dans {len(europe)} pays européens "
@@ -108,9 +108,7 @@ if not trop_petits.empty:
 
 constat, explorer, donnees_tab = st.tabs(["Le constat", "Explorer", "Données"])
 
-# =====================================================================================
 # Onglet 1 · Le constat : 4 indicateurs + la figure-clé
-# =====================================================================================
 with constat:
     for col, ligne in zip(st.columns(4), resume.itertuples()):
         col.metric(
@@ -247,9 +245,7 @@ with constat:
     ]):
         col.page_link(page, label=libelle, icon="➡️")
 
-# =====================================================================================
 # Onglet 2 · Explorer : un indicateur, pays par pays (graphique natif)
-# =====================================================================================
 with explorer:
     choix = st.selectbox("Indicateur à explorer", ordre, key="accueil_explorer")
     detail = accueil.par_pays(selection, choix)
@@ -268,9 +264,7 @@ with explorer:
         + ". Non représentatif de l'ensemble des développeurs."
     )
 
-# =====================================================================================
 # Onglet 3 · Données : la table derrière la figure-clé
-# =====================================================================================
 with donnees_tab:
     st.markdown("La table derrière la figure-clé : une ligne par indicateur et par zone.")
     st.dataframe(

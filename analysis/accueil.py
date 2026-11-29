@@ -33,6 +33,14 @@ NOMS_FR = {
     "Finland": "Finlande", "Czech Republic": "Tchéquie", "Greece": "Grèce",
 }
 
+# Tranches d'âge de l'enquête, dans l'ordre, avec leur libellé en français.
+AGES_FR = {
+    "Under 18 years old": "Moins de 18 ans", "18-24 years old": "18-24 ans",
+    "25-34 years old": "25-34 ans", "35-44 years old": "35-44 ans",
+    "45-54 years old": "45-54 ans", "55-64 years old": "55-64 ans",
+    "65 years or older": "65 ans et plus", "Prefer not to say": "Non précisé",
+}
+
 # Les 4 indicateurs : (libellé affiché, colonne, réponse comptée, à qui la question est posée).
 # Les libellés des réponses sont ceux de l'enquête 2026, à l'identique.
 INDICATEURS = [
