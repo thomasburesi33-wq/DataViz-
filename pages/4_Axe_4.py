@@ -36,10 +36,6 @@ with st.sidebar:
                           [a for a in accueil.AGES_FR if a in set(survey["Age"].dropna())],
                           default=[], format_func=lambda a: accueil.AGES_FR.get(a, a),
                           key="axe4_ages", help="Vide = tous les âges")
-    exclure_na = st.toggle(
-        "Exclure « Non applicable » de la base", value=False, key="axe4_na",
-        help="Par défaut, la base compte tous les répondants à la question "
-             "(voir DECISIONS.md).")
 
 if not europe:
     st.warning("Choisissez au moins un pays européen dans la barre latérale.")
@@ -47,8 +43,8 @@ if not europe:
 
 # --- Calculs : tous dans analysis/axe_4.py ---
 selection = accueil.filtrer(survey, europe, ages)
-utilite = axe_4.utilite_par_tache(selection, exclure_na)
-vue_par_defaut = list(europe) == accueil.EUROPE_DEFAUT and not ages and not exclure_na
+utilite = axe_4.utilite_par_tache(selection)
+vue_par_defaut = list(europe) == accueil.EUROPE_DEFAUT and not ages
 
 n_fr = int((selection["Zone"] == "France").sum())
 n_eu = int((selection["Zone"] == "Europe").sum())
@@ -80,7 +76,7 @@ constat, explorer, donnees_tab = st.tabs(["Le constat", "Explorer", "Données"])
 
 # Onglet 1 · Le constat
 with constat:
-    for col, k in zip(st.columns(4), axe_4.indicateurs(selection, exclure_na)):
+    for col, k in zip(st.columns(4), axe_4.indicateurs(selection)):
         ecart = None if k["france"] is None or k["europe"] is None \
             else f"{100 * (k['france'] - k['europe']):+.1f} pts vs Europe".replace(".", ",")
         col.metric(k["libelle"], common.fmt(k["france"], "{:.0%}"), delta=ecart,
@@ -126,8 +122,7 @@ with constat:
         f"· {filtres_txt}"
     )
     b = utilite.groupby("Zone")["base"].min()
-    legende("Utilité de l'IA par tâche" + (" (hors « Non applicable »)" if exclure_na else ""),
-            int(b["France"]), int(b["Europe"]))
+    legende("Utilité de l'IA par tâche", int(b["France"]), int(b["Europe"]))
 
 # Onglet 2 · Explorer : la nuance, le coût, l'organisation (graphiques natifs)
 with explorer:

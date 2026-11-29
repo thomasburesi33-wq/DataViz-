@@ -61,16 +61,13 @@ Titre de la figure : il n'affirme le constat que pour la population par défaut 
   (une couleur par zone, France en bleu `#257de0`, Europe en orange `#f47230`,
   comme la page principale), construites dans la page — `ui/charts.py` n'est pas
   modifié, pas de conflit avec les autres branches.
+
   ## Axe 4 · Usages, impact et organisation
 
 - **Question** : pour quelles tâches l'IA est-elle jugée utile, à quel prix en erreurs, et
   comment les entreprises comparables encadrent-elles son usage ?
 - **Population** : France face aux 8 pays européens de l'accueil (`analysis/accueil.py`),
   même seuil de 100 répondants (marge d'erreur ≤ ±10 points).
-- **« Utile »** = « Useful » ou « Very useful » à `AIImpact_1…7`. Par défaut, la base compte
-  tous les répondants à la question, « Not applicable » compris : une tâche que l'IA ne touche
-  pas n'est pas une tâche où elle aide. Un interrupteur permet de l'exclure (la conception passe
-  alors d'environ 40 % à 54 %, la communication de 27 % à 39 %).
 - **Satisfaction** : « améliorée » = Somewhat ou Greatly improved, « dégradée » = Somewhat ou
   Greatly decreased (`AISat_1…7`), même tâche que `AIImpact_k`.
 - **Taille d'entreprise** : deux groupes, 1 000 salariés et plus / moins de 1 000 ; les
