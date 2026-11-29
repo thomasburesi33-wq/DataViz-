@@ -3,7 +3,7 @@ import plotly.express as px
 import pandas as pd
 from analysis.axe_2 import (
     filter_axis, filter_countries, main_table, 
-    AXIS_FILTER, PAYS_CIBLES, TRADUCTION_AIAVOID, TRADUCTION_PAYS
+    AXIS_FILTER, PAYS_CIBLES, TRADUCTION_AIAVOID, TRADUCTION_PAYS, TRADUCTION_AGE
 )
 
 st.set_page_config(page_title="Axe 2 : Freins et confiance", layout="wide")
@@ -18,29 +18,30 @@ def load_real_data():
 df = load_real_data()
 
 # --- FILTRES ---
-# On ne propose que les pays cibles qui sont réellement dans le CSV
 pays_disponibles = [p for p in PAYS_CIBLES if p in df['Country'].unique()]
 
-# Le filtre par défaut est la France
 selected_countries = st.sidebar.multiselect(
     "Pays européens comparés à la France",
     options=pays_disponibles,
     default=["France"],
-    format_func=lambda x: TRADUCTION_PAYS.get(x, x) # Affiche le nom français dans la liste
+    format_func=lambda x: TRADUCTION_PAYS.get(x, x)
 )
 
-# Application du filtre pays
 df_filtered = filter_countries(df, selected_countries)
 
-# Si aucun pays n'est sélectionné, on arrête l'analyse ici.
 if df_filtered.empty:
-    st.warning("Veuillez sélectionner au moins un pays dans la barre latérale pour afficher l'analyse.")
+    st.info("Veuillez sélectionner au moins un pays dans la barre latérale pour afficher l'analyse.")
     st.stop()
 
-# Filtre âge
+# Filtre âge avec traduction de l'affichage
 if AXIS_FILTER in df.columns:
     age_options = sorted(df[AXIS_FILTER].dropna().unique().tolist())
-    selected_ages = st.sidebar.multiselect("Filtrer par tranche d'âge", age_options, default=age_options)
+    selected_ages = st.sidebar.multiselect(
+        "Filtrer par tranche d'âge", 
+        options=age_options, 
+        default=age_options,
+        format_func=lambda x: TRADUCTION_AGE.get(x, x) # Traduction ici
+    )
     df_filtered = filter_axis(df_filtered, selected_ages)
 
 # --- ONGLETS ---
@@ -51,12 +52,11 @@ tab_constat, tab_explorer, tab_donnees = st.tabs(["Le constat", "Explorer", "Don
 # ==========================================
 with tab_constat:
     if len(df_filtered) < 50:
-        st.warning(f"⚠️ Effectif trop faible ({len(df_filtered)} répondants). Impossible d'afficher une figure fiable.")
+        st.warning(f"Effectif trop faible ({len(df_filtered)} répondants). Impossible d'afficher une figure fiable.")
         st.stop()
         
     table_principale = main_table(df_filtered)
     
-    # Métriques
     try:
         row_no_avoid = table_principale[table_principale['option'] == "Je n'évite pas l'IA"]
         row_env = table_principale[table_principale['option'] == "Préoccupations environnementales"]
@@ -93,7 +93,7 @@ with tab_constat:
     fig1.update_layout(height=400, showlegend=False, xaxis_tickformat='.0%')
     st.plotly_chart(fig1, width='stretch')
     
-    st.info(f"👥 **Indicateur de population** : Ce graphique repose sur **{len(df_filtered)} répondants** correspondant aux filtres sélectionnés.")
+    st.info(f"Indicateur de population : Ce graphique repose sur {len(df_filtered)} répondants correspondant aux filtres sélectionnés.")
     
     st.caption("**Source** : Enquête Stack Overflow 2026. "
                "**Population** : Volontaires en ligne (focus France vs 8 pays européens). "
@@ -109,15 +109,12 @@ with tab_explorer:
     # --- GRAPHIQUE 1 : Comparaison par pays ---
     st.subheader("1. Comparaison européenne sur les freins environnementaux")
     
-    # La condition théorique : au moins 2 pays pour comparer
     if len(selected_countries) < 2:
-        st.info("💡 **Pour afficher la comparaison par pays**, veuillez sélectionner au moins deux pays dans le menu de gauche.")
+        st.info("Pour afficher la comparaison par pays, veuillez sélectionner au moins deux pays dans le menu de gauche.")
     else:
         df_env = df_filtered[df_filtered['AIAvoid'] == "Environmental concerns"]
         df_env_counts = df_env['Country'].value_counts().reset_index()
         df_env_counts.columns = ['Pays', 'Nombre de répondants']
-        
-        # Traduction des noms de pays pour le graphique
         df_env_counts['Pays'] = df_env_counts['Pays'].replace(TRADUCTION_PAYS)
         
         fig2 = px.bar(
@@ -135,7 +132,11 @@ with tab_explorer:
     st.subheader("2. L'âge influence-t-il l'évitement ?")
     
     if AXIS_FILTER in df_filtered.columns:
-        df_age = df_filtered[df_filtered['AIAvoid'] == "Environmental concerns"]
+        df_age = df_filtered[df_filtered['AIAvoid'] == "Environmental concerns"].copy()
+        
+        # Application de la traduction des âges sur les données du graphique
+        df_age[AXIS_FILTER] = df_age[AXIS_FILTER].replace(TRADUCTION_AGE)
+        
         df_age_counts = df_age[AXIS_FILTER].value_counts().reset_index()
         df_age_counts.columns = ['Tranche d\'âge', 'Nombre de répondants']
         
