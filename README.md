@@ -4,7 +4,7 @@ Projet final du cours **ECE : Data Visualisation**, mené par Nathan Rullaud, Je
 Baptiste Lemaître et Thomas Buresi.
 
 Une application Streamlit pour un commanditaire du marché français : un tableau de bord principal
-porteur d'un message, et cinq axes d'approfondissement, chacun avec ses filtres et ses vues.
+porteur d'un message, et quatre axes d'approfondissement, chacun avec ses filtres et ses vues.
 Thème, commanditaire et message : voir [`CADRAGE.md`](CADRAGE.md).
 
 ## Lancer l'application depuis un clone frais
@@ -46,7 +46,7 @@ démarrage. Les données ne sont **jamais** versionnées (`data/` est ignoré pa
 | Chemin | Rôle |
 | --- | --- |
 | `app.py` | Tableau de bord principal : le message pour le commanditaire |
-| `pages/1_Axe_1.py` … `pages/5_Axe_5.py` | Les cinq axes : présentation uniquement |
+| `pages/1_Axe_1.py` … `pages/4_Axe_4.py` | Les quatre axes : présentation uniquement |
 | `analysis/` | Toute l'analyse, sans Streamlit : chargement, population, indicateurs, harmonisation, un module par axe |
 | `ui/common.py` | Briques d'interface partagées : cache, filtres de population, données de session |
 | `ui/charts.py` | Figures matplotlib construites à partir des tables d'`analysis` |
