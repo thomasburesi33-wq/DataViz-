@@ -7,6 +7,8 @@ Une application Streamlit pour un commanditaire du marché français : un tablea
 porteur d'un message, et quatre axes d'approfondissement, chacun avec ses filtres et ses vues.
 Thème, commanditaire et message : voir [`CADRAGE.md`](CADRAGE.md).
 
+Lien app web: https://ivbn7appi2hhkdo4hrrrkck.streamlit.app/
+
 ## Lancer l'application depuis un clone frais
 
 Seul prérequis : [uv](https://docs.astral.sh/uv/getting-started/installation/), qui installe
