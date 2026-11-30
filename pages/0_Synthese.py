@@ -172,7 +172,7 @@ with constat:
 
     # --- Le brief pour la DSI : synthèse des 4 axes ---
     st.divider()
-    st.subheader("Le brief pour la DSI")
+    st.subheader("Fournir et encadrer l'IA plutôt que convaincre, le frein français est l'accès, pas la confiance")
     if not vue_par_defaut:
         st.caption("Le brief est rédigé et vérifié sur la population par défaut (8 pays, "
                    "tous âges) ; les chiffres de la figure sont ceux de votre sélection.")
